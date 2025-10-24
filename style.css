@@ -1,0 +1,195 @@
+/* Google Fonts - Poppins */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+:root {
+    --color-bg-light: #e0f7fa; /* Light cyan */
+    --color-bg-dark: #e8eaf6; /* Light indigo */
+    --color-text-dark: #333333;
+    --color-text-medium: #666666;
+    --color-win: #28a745;
+    --color-lose: #dc3545;
+    --color-tie: #6c757d;
+    --color-accent-blue: #007bff;
+    --color-accent-purple: #6f42c1;
+    --color-rock-start: #757575;
+    --color-rock-end: #424242;
+    --color-paper-start: #fff9c4;
+    --color-paper-end: #ffe082;
+    --color-scissors-start: #e1bee7;
+    --color-scissors-end: #ba68c8;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle, var(--color-bg-light) 0%, var(--color-bg-dark) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden; /* Prevent body scroll when popup is active */
+}
+
+/* --- Game Container Styles --- */
+.game-container {
+    background: rgba(255, 255, 255, 0.7); /* Translucent white */
+    backdrop-filter: blur(10px); /* Frosted glass effect */
+    border-radius: 20px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    padding: 3rem;
+    text-align: center;
+    width: 90%;
+    max-width: 600px;
+    transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+}
+
+.game-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
+}
+
+h1 {
+    color: var(--color-text-dark);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.instructions {
+    color: var(--color-text-medium);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+/* --- Choice Buttons --- */
+.choice-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.choice-btn {
+    font-size: 3.5rem;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff; /* For potential icon/text in future */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+#rock { background: linear-gradient(135deg, var(--color-rock-start) 0%, var(--color-rock-end) 100%); }
+#paper { background: linear-gradient(135deg, var(--color-paper-start) 0%, var(--color-paper-end) 100%); }
+#scissors { background: linear-gradient(135deg, var(--color-scissors-start) 0%, var(--color-scissors-end) 100%); }
+
+.choice-btn:hover {
+    transform: scale(1.08) translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.choice-btn:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Score Display --- */
+.score-display {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    font-size: 1.2rem;
+    color: var(--color-text-medium);
+    margin-bottom: 2rem;
+}
+
+.score-display span {
+    font-weight: 600;
+    color: var(--color-text-dark);
+    text-transform: capitalize;
+}
+
+/* --- Current Status Message --- */
+#current-status-message {
+    font-size: 1.8rem;
+    font-weight: 700;
+    min-height: 2.5rem; /* Prevent layout shift */
+    margin-top: 1rem;
+    color: var(--color-text-dark); /* Default color */
+}
+
+/* --- Pop-up Overlay --- */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6); /* Dark translucent background */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Ensure it's on top */
+    opacity: 1; /* Default to visible for transition, will be hidden by JS */
+    transition: opacity 0.3s ease;
+}
+
+.popup-overlay.hidden {
+    opacity: 0;
+    pointer-events: none; /* Make it unclickable when hidden */
+}
+
+.popup-content {
+    background: rgba(255, 255, 255, 0.8); /* Lighter translucent white */
+    backdrop-filter: blur(15px); /* More blur for pop-up */
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    padding: 2.5rem;
+    text-align: center;
+    width: 90%;
+    max-width: 380px;
+    transform: scale(1);
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.popup-overlay.hidden .popup-content {
+    transform: scale(0.8); /* Shrink when hidden */
+    opacity: 0;
+}
+
+
+#popup-message {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    text-transform: uppercase;
+}
+
+#play-again-btn {
+    background: linear-gradient(45deg, var(--color-accent-blue) 0%, var(--color-accent-purple) 100%);
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding: 1rem 2.5rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+#play-again-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    filter: brightness(1.1); /* Slightly brighter */
+}
+
+/* Dynamic classes for text colors */
+.win-text { color: var(--color-win); }
+.lose-text { color: var(--color-lose); }
+.tie-text { color: var(--color-tie); }

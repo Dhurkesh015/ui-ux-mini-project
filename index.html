@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPS - Pro</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Styles -->
+    <style>
+        :root {
+            /* New Professional Palette */
+            --bg-dark: #1f2937;       /* Dark Gray-Blue */
+            --bg-light: #374151;      /* Medium Gray-Blue */
+            --text-light: #f9fafb;    /* Almost White */
+            --text-gray: #9ca3af;      /* Light Gray */
+            --accent-blue: #3b82f6;    /* Professional Blue */
+            --accent-purple: #8b5cf6;  /* Complementary Purple */
+            --win-green: #10b981;      /* Clear Green */
+            --lose-red: #ef4444;      /* Clear Red */
+            --tie-yellow: #f59e0b;     /* Clear Amber */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            display: grid;
+            place-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .game-container {
+            background: var(--bg-light);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            width: 100%;
+            max-width: 550px;
+        }
+
+        h1 {
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            /* Softer text shadow */
+            text-shadow: 0 2px 15px rgba(0, 0, 0, 0.2); 
+        }
+
+        .instructions {
+            color: var(--text-gray);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- Scoreboard --- */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background: var(--bg-dark);
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .scoreboard span {
+            font-size: 1.5rem;
+            color: var(--tie-yellow); /* Changed from glow-yellow */
+            margin-left: 0.5rem;
+        }
+
+        .choice-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .choice-btn {
+            background: linear-gradient(145deg, #4b5563, #374151); /* Updated background */
+            border: 2px solid transparent;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            /* Softer, standard shadow */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .choice-btn:hover {
+            transform: scale(1.1); /* Reduced scale */
+            /* Subtle hover shadow and border */
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-blue);
+        }
+
+        /* --- Selected State --- */
+        .choice-btn.selected {
+            border-color: var(--accent-blue);
+            /* Subtle glow effect */
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            transform: scale(1.1);
+        }
+
+        .choice-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .choice-btn:disabled:not(.selected) {
+             opacity: 0.5;
+             filter: grayscale(50%);
+        }
+
+
+        /* --- Improved Round Display --- */
+        .round-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-gray);
+        }
+        .round-display > div {
+            flex: 1;
+        }
+        .round-display span {
+            display: block;
+            font-size: 3rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+            min-height: 1.5em; /* Prevent layout jump */
+        }
+        .round-display p {
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+
+        #current-status-message {
+            font-size: 1.25rem;
+            font-weight: 600;
+            min-height: 1.5em; /* Prevents layout shift */
+            color: var(--text-light);
+        }
+        /* Status message colors (new palette) */
+        .win-text { color: var(--win-green); }
+        .lose-text { color: var(--lose-red); }
+        .tie-text { color: var(--tie-yellow); }
+
+
+        /* --- Pop-up Styles --- */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: grid;
+            place-items: center;
+            opacity: 1;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            visibility: visible;
+            z-index: 100;
+        }
+
+        .popup-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .popup-content {
+            background: var(--bg-light);
+            padding: 2.5rem;
+            border-radius: 15px;
+            text-align: center;
+            /* Standard shadow, no glow */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            width: 90%;
+            max-width: 450px;
+        }
+
+        #popup-result-message {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        #popup-choice-display {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        #play-again-btn {
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 10px;
+            color: var(--text-light); /* Light text on dark button */
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 0.75rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #play-again-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            filter: brightness(1.1); /* Subtle brightness hover */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HTML Content -->
+    <div class="game-container">
+        <h1>ROCK, PAPER, SCISSORS</h1>
+        <p class="instructions">Choose your weapon wisely...</p>
+        
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+            <p>Player: <span id="player-score">0</span></p>
+            <p>Computer: <span id="computer-score">0</span></p>
+        </div>
+
+        <!-- Choice Buttons -->
+        <div class="choice-buttons">
+            <button id="rock" class="choice-btn">🪨</button>
+            <button id="paper" class="choice-btn">📄</button>
+            <button id="scissors" class="choice-btn">✂️</button>
+        </div>
+
+        <!-- Round Display -->
+        <div class="round-display">
+            <div class="player-choice">
+                <p>You Chose</p>
+                <span id="player-choice-display">?</span>
+            </div>
+            <div class="computer-choice">
+                <p>Computer Chose</p>
+                <span id="computer-choice-display">?</span>
+            </div>
+        </div>
+        
+        <h3 id="current-status-message">Make your choice!</h3>
+    </div>
+
+    <!-- Pop-up Modal -->
+    <div id="popup-overlay" class="popup-overlay hidden">
+        <div class="popup-content">
+            <h2 id="popup-result-message"></h2>
+            <div id="popup-choice-display"></div>
+            <button id="play-again-btn">Play Again?</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic (No changes needed) -->
+    <script>
+        // --- DOM Elements ---
+        const choiceButtons = document.querySelectorAll('.choice-btn');
+        const rockBtn = document.getElementById('rock');
+        const paperBtn = document.getElementById('paper');
+        const scissorsBtn = document.getElementById('scissors');
+
+        const playerChoiceDisplay = document.getElementById('player-choice-display');
+        const computerChoiceDisplay = document.getElementById('computer-choice-display');
+        const currentStatusMessage = document.getElementById('current-status-message');
+        
+        const playerScoreDisplay = document.getElementById('player-score');
+        const computerScoreDisplay = document.getElementById('computer-score');
+
+        // Pop-up elements
+        const popupOverlay = document.getElementById('popup-overlay');
+        const popupResultMessage = document.getElementById('popup-result-message');
+        const popupChoiceDisplay = document.getElementById('popup-choice-display');
+        const playAgainBtn = document.getElementById('play-again-btn');
+
+        // --- Game State ---
+        const choices = ['rock', 'paper', 'scissors'];
+        const choiceEmojis = {
+            rock: '🪨',
+            paper: '📄',
+            scissors: '✂️'
+        };
+        let playerScore = 0;
+        let computerScore = 0;
+
+        // --- Event Listeners ---
+        rockBtn.addEventListener('click', () => makeChoice('rock'));
+        paperBtn.addEventListener('click', () => makeChoice('paper'));
+        scissorsBtn.addEventListener('click', () => makeChoice('scissors'));
+        playAgainBtn.addEventListener('click', resetRound);
+
+        // --- Game Logic ---
+
+        function makeChoice(playerChoice) {
+            // 1. Disable buttons and highlight choice
+            disableButtons();
+            document.getElementById(playerChoice).classList.add('selected');
+            
+            // 2. Get computer's choice
+            const computerChoice = getComputerChoice();
+            
+            // 3. Determine the winner
+            const winner = getWinner(playerChoice, computerChoice);
+            
+            // 4. Update main game display
+            playerChoiceDisplay.textContent = choiceEmojis[playerChoice];
+            computerChoiceDisplay.textContent = choiceEmojis[computerChoice];
+            
+            // 5. Update score and status message
+            updateScore(winner, playerChoice, computerChoice);
+
+            // 6. Show the pop-up after a delay
+            setTimeout(() => {
+                showPopup(winner, playerChoice, computerChoice);
+            }, 1000); // 1 second delay
+        }
+
+        function getComputerChoice() {
+            const randomIndex = Math.floor(Math.random() * choices.length);
+            return choices[randomIndex];
+        }
+
+        function getWinner(player, computer) {
+            if (player === computer) return 'tie';
+            if (
+                (player === 'rock' && computer === 'scissors') ||
+                (player === 'paper' && computer === 'rock') ||
+                (player === 'scissors' && computer === 'paper')
+            ) {
+                return 'player';
+            }
+            return 'computer';
+        }
+
+        function updateScore(winner, player, computer) {
+            currentStatusMessage.classList.remove('win-text', 'lose-text', 'tie-text');
+            const pChoiceCap = capitalize(player);
+            const cChoiceCap = capitalize(computer);
+
+            if (winner === 'player') {
+                playerScore++;
+                playerScoreDisplay.textContent = playerScore;
+                currentStatusMessage.textContent = `${pChoiceCap} beats ${cChoiceCap}! You win!`;
+                currentStatusMessage.classList.add('win-text');
+            } else if (winner === 'computer') {
+                computerScore++;
+                computerScoreDisplay.textContent = computerScore;
+                currentStatusMessage.textContent = `${cChoiceCap} beats ${pChoiceCap}! You lose!`;
+                currentStatusMessage.classList.add('lose-text');
+            } else {
+                currentStatusMessage.textContent = "It's a tie!";
+                currentStatusMessage.classList.add('tie-text');
+            }
+        }
+
+        function showPopup(winner, playerChoice, computerChoice) {
+            popupResultMessage.classList.remove('win-text', 'lose-text', 'tie-text');
+            
+            const pChoice = capitalize(playerChoice);
+            const cChoice = capitalize(computerChoice);
+
+            if (winner === 'player') {
+                popupResultMessage.textContent = 'YOU WIN!';
+                popupResultMessage.classList.add('win-text');
+                popupChoiceDisplay.textContent = `You chose ${pChoice}, and the computer chose ${cChoice}.`;
+            } else if (winner === 'computer') {
+                popupResultMessage.textContent = 'YOU LOSE!';
+                popupResultMessage.classList.add('lose-text');
+                popupChoiceDisplay.textContent = `You chose ${pChoice}, and the computer chose ${cChoice}.`;
+            } else { // tie
+                popupResultMessage.textContent = "IT'S A TIE!";
+                popupResultMessage.classList.add('tie-text');
+                popupChoiceDisplay.textContent = `You both chose ${pChoice}.`;
+            }
+
+            // Make the popup visible
+            popupOverlay.classList.remove('hidden');
+        }
+
+        function resetRound() {
+            // Hide the pop-up
+            popupOverlay.classList.add('hidden');
+
+            // Reset displays
+            playerChoiceDisplay.textContent = '?';
+            computerChoiceDisplay.textContent = '?';
+            currentStatusMessage.textContent = 'Make your choice!';
+            currentStatusMessage.classList.remove('win-text', 'lose-text', 'tie-text');
+            
+            // Re-enable buttons
+            enableButtons();
+        }
+
+        // --- Helper Functions ---
+        function capitalize(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function disableButtons() {
+            choiceButtons.forEach(btn => {
+                btn.disabled = true;
+            });
+        }
+        
+        function enableButtons() {
+            choiceButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('selected');
+            });
+        }
+
+        // Initial state: hide popup on load
+        popupOverlay.classList.add('hidden');
+
+    </script>
+</body>
+</html>
+
